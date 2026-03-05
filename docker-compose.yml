@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:7
+    container_name: devtinder-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    environment:
+      - MONGO_INITDB_DATABASE=devtinder
+
+  backend:
+    build: ./DevTinder
+    container_name: devtinder-backend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - mongodb
+    environment:
+      - MONGODB_URI=mongodb://mongodb:27017/devtinder
+      - NODE_ENV=development
+    volumes:
+      - ./DevTinder:/app
+      - /app/node_modules
+
+  frontend:
+    build: ./devTinder-web
+    container_name: devtinder-frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    volumes:
+      - ./devTinder-web:/app
+      - /app/node_modules
+
+volumes:
+  mongodb_data:
